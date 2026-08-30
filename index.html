@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis Tarjetas">
+<meta name="theme-color" content="#1E198E">
+<title>¿Con qué tarjeta compro?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E198E;
+    --violet:#4F3CDB;
+    --lavender:#F4F3FA;
+    --paper:#FFFFFF;
+    --ink:#1E198E;
+    --ink-soft:#6B7280;
+    --line:#E4E2F0;
+    --danger:#B3441E;
+    --blue:#1554C1;
+    --card-bg:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);
+    font-family:'Roboto',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);padding:0 0 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px;}
+
+  /* Top bar */
+  .topbar{
+    display:flex;justify-content:flex-end;align-items:center;
+    max-width:640px;margin:0 auto;padding:16px 14px;position:relative;box-sizing:border-box;
+  }
+  .menu-btn{
+    background:#fff;border:1px solid var(--line);border-radius:50%;
+    width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;box-shadow:0 1px 4px rgba(30,25,142,.10);
+  }
+  .menu-btn svg{width:18px;height:18px;color:var(--navy);}
+  .menu-panel{
+    position:absolute;top:58px;right:14px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;box-shadow:0 8px 24px rgba(30,25,142,.16);overflow:hidden;z-index:20;display:none;min-width:200px;
+  }
+  .menu-panel.open{display:block;}
+  .menu-item{padding:13px 16px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line);}
+  .menu-item:last-child{border-bottom:none;}
+  .menu-item:active{background:var(--lavender);}
+
+  /* Cover page */
+  #page-cover.active{
+    background-image:url('fondo-portada.jpg');
+    background-size:cover;background-position:top center;background-repeat:no-repeat;
+    position:relative;min-height:100dvh;display:flex;flex-direction:column;
+  }
+  .cover-hero{
+    padding:70px 24px 8px;text-align:center;
+  }
+  .cover-title{
+    font-weight:900;font-size:30px;color:#fff;line-height:1.28;margin:0 auto;max-width:340px;
+  }
+  .cover-icon{
+    text-align:center;position:relative;z-index:2;margin-top:56px;
+  }
+  .cover-icon img{width:78%;max-width:320px;display:inline-block;}
+  .cover-bottom{
+    background:#fff;border-radius:48px 48px 0 0;margin-top:-150px;position:relative;z-index:1;
+    padding:168px 24px 40px;text-align:center;flex:1;
+  }
+  .cover-subtitle{font-weight:700;color:var(--navy);font-size:23px;line-height:1.4;margin:0 auto 34px;max-width:320px;}
+  .cta-btn{
+    background:#4A37DE;color:#fff;border:none;padding:17px 46px;border-radius:30px;
+    font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;
+  }
+  .cta-btn:active{opacity:.88;}
+
+  header{margin-bottom:22px;}
+  .header-gradient{
+    background-image:url('fondo-portada.jpg');
+    background-size:cover;background-position:top center;background-repeat:no-repeat;
+    margin:0 -14px 0;padding:64px 14px 34px;text-align:center;position:relative;
+  }
+  .header-gradient.tall{padding-bottom:74px;}
+  .header-gradient h1{font-weight:900;font-size:26px;color:#fff;margin:0 0 6px;}
+  .header-gradient .subtitle{font-size:14px;color:rgba(255,255,255,.9);font-weight:500;}
+  .header-gradient .subtitle b{font-weight:700;color:#fff;}
+  .form-sheet{
+    background:#fff;border-radius:36px 36px 0 0;margin:-24px -14px 0;padding:30px 14px 4px;position:relative;z-index:1;
+  }
+  .cards-section{margin-top:32px;}
+  .header-menu-btn{
+    position:absolute;top:16px;right:14px;z-index:5;
+  }
+  .plain-header h1{font-weight:900;font-size:22px;margin:0 0 4px;color:var(--navy);}
+  .plain-header .subtitle{font-size:13px;color:var(--ink-soft);font-weight:500;}
+
+  section{margin-bottom:28px;}
+  h2{font-weight:700;font-size:17px;margin:0 0 4px;color:var(--navy);}
+  .section-subtitle{font-size:13px;color:var(--ink-soft);font-weight:500;margin:0 0 14px;}
+  .section-rule{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px;}
+
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* Form */
+  .form-card{background:var(--card-bg);border-radius:16px;padding:16px;border:1px solid var(--line);}
+  .field-row{display:flex;gap:8px;margin-bottom:10px;}
+  .field{flex:1;display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:12px;font-weight:500;color:var(--ink-soft);}
+  .field input{
+    padding:12px;border-radius:10px;border:1px solid var(--line);font-size:14px;color:var(--ink);background:#fff;
+    font-family:inherit;
+  }
+  .field input::placeholder{color:#B7B4CC;}
+  .checkbox-row{display:flex;align-items:center;gap:9px;padding:11px 4px;margin-bottom:10px;}
+  .checkbox-row input{width:18px;height:18px;flex-shrink:0;accent-color:var(--navy);}
+  .checkbox-row label{font-size:13.5px;font-weight:500;color:var(--ink);}
+  .checkbox-row .hint{display:block;font-size:11px;font-weight:400;color:var(--ink-soft);margin-top:1px;}
+  .add-btn{
+    width:100%;padding:13px;border-radius:24px;border:none;background:var(--violet);color:#fff;
+    font-size:14.5px;font-weight:700;cursor:pointer;margin-top:4px;font-family:inherit;
+  }
+  .finalize-btn{
+    width:100%;padding:15px;border-radius:28px;border:none;background:var(--navy);color:#fff;
+    font-size:15.5px;font-weight:700;cursor:pointer;margin-top:20px;font-family:inherit;
+  }
+  .finalize-btn:active,.add-btn:active{opacity:.88;}
+
+  .pending-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+  .pending-item{
+    display:flex;justify-content:space-between;align-items:center;background:#fff;
+    border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13px;
+  }
+  .pending-item b{font-weight:700;}
+  .pending-item span.meta{color:var(--ink-soft);font-size:11.5px;display:block;font-weight:400;}
+  .remove-x{background:none;border:none;color:var(--danger);font-size:18px;font-weight:700;cursor:pointer;line-height:1;}
+
+  /* Card list (calendar page) */
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .card-tile{
+    background:#fff;border-radius:14px;padding:14px 14px 15px 18px;
+    border:1px solid var(--line);border-left:8px solid var(--violet);
+  }
+  .card-name{font-size:14px;font-weight:700;margin:0 0 10px;color:var(--ink);}
+  .row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--ink-soft);font-weight:400;}
+  .row b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+  .empty-msg{font-size:13px;color:var(--ink-soft);padding:16px;text-align:center;background:var(--lavender);border-radius:12px;}
+
+  /* Calendar panel */
+  .calendar-panel{background:var(--lavender);border-radius:20px;padding:18px 16px;margin-bottom:16px;}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;}
+  .tab-btn{
+    flex:1;padding:11px 8px;border-radius:14px;border:1px solid var(--line);
+    background:#fff;font-size:13px;font-weight:700;color:var(--ink-soft);
+    cursor:pointer;text-align:center;transition:.15s;font-family:inherit;
+  }
+  .tab-btn span{font-weight:400;font-size:11px;}
+  .tab-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .tab-btn.active span{color:rgba(255,255,255,.85);}
+
+  .month-selector{display:flex;gap:8px;align-items:center;margin-bottom:14px;}
+  .month-selector select{
+    flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font-size:14px;color:var(--ink);font-weight:500;-webkit-appearance:none;appearance:none;
+    font-family:inherit;
+  }
+
+  .cal-card{background:#fff;border-radius:16px;padding:14px;border:1px solid var(--line);}
+  .weekday-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px;}
+  .weekday-row span{text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;}
+  .day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .day-cell{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;
+    border-radius:10px;background:var(--lavender);color:var(--ink);cursor:pointer;border:1.5px solid transparent;transition:.12s;
+  }
+  .day-cell:hover{border-color:var(--violet);}
+  .day-cell.empty{visibility:hidden;cursor:default;}
+  .day-cell.today{border-color:var(--navy);}
+  .day-cell.selected{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700;}
+
+  .detail{background:#fff;border-radius:16px;padding:16px 16px 18px;border:1px solid var(--line);}
+  .detail-date{font-size:11.5px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+  .detail-pick{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 12px;}
+  .pick-name{font-weight:900;font-size:19px;color:var(--navy);}
+  .pick-margin{background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:3px 11px;border-radius:20px;}
+  .detail-all{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .mini-row{display:flex;justify-content:space-between;font-size:12.5px;padding:9px 12px;border-radius:10px;background:var(--lavender);}
+  .mini-row.winner{background:#E6E2F9;font-weight:700;}
+  .mini-row span:first-child{color:var(--ink-soft);font-weight:500;}
+  .mini-row.winner span:first-child{color:var(--navy);font-weight:700;}
+  .mini-row b{font-variant-numeric:tabular-nums;color:var(--ink);}
+  .mini-sub{font-size:10.5px;font-weight:400;color:var(--ink-soft);display:block;margin-top:1px;}
+
+  .note{font-size:12.5px;color:var(--navy);line-height:1.55;background:var(--lavender);border-radius:14px;padding:15px;}
+  .note b{font-weight:700;}
+
+  .reminder-card{background:#fff;border-radius:16px;padding:18px;border:1px solid var(--line);}
+  .reminder-btn{
+    width:100%;padding:14px;border-radius:24px;border:none;background:var(--navy);color:#fff;
+    font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .reminder-btn:active{opacity:.88;}
+  .reminder-note{font-size:11.5px;color:var(--ink-soft);margin-top:12px;line-height:1.55;}
+  .install-btn{
+    width:100%;padding:13px;border-radius:24px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);
+    font-size:13.5px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit;
+  }
+  .install-btn:active{opacity:.8;}
+
+  /* Modal de instalación - vidrio */
+  .install-overlay{
+    position:fixed;inset:0;background:rgba(30,25,142,.35);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:22px;
+  }
+  .install-overlay.open{display:flex;}
+  .install-modal{
+    background:rgba(255,255,255,.82);
+    backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+    border-radius:22px;border:1px solid rgba(255,255,255,.6);
+    padding:22px 20px 20px;max-width:360px;width:100%;
+    box-shadow:0 20px 50px rgba(30,25,142,.28);position:relative;
+  }
+  .install-modal h3{font-weight:900;font-size:18px;margin:0 0 18px;padding-right:26px;color:var(--navy);line-height:1.3;}
+  .modal-close{
+    position:absolute;top:14px;right:14px;background:rgba(30,25,142,.08);border:none;
+    width:30px;height:30px;border-radius:50%;font-size:16px;color:var(--navy);cursor:pointer;line-height:1;
+  }
+  .install-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;}
+  .install-step:last-child{margin-bottom:0;}
+  .install-step-icon{
+    width:38px;height:38px;border-radius:11px;background:rgba(79,60,219,.14);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .install-step-icon svg{width:20px;height:20px;color:var(--violet);}
+  .install-step-text{font-size:13.5px;color:var(--ink);line-height:1.45;padding-top:4px;font-weight:400;}
+  .install-step-text b{font-weight:700;}
+  .install-step-label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:2px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="menu-panel" id="menuPanel">
+  <div class="menu-item" onclick="goTo('form')">Agregar tarjetas</div>
+  <div class="menu-item" onclick="goTo('calendar')">Ver calendario</div>
+</div>
+
+<!-- ================= PORTADA ================= -->
+<div class="page active" id="page-cover">
+  <div class="cover-hero">
+    <h1 class="cover-title">Tus fechas de corte<br>y pago bajo control</h1>
+  </div>
+  <div class="cover-icon">
+    <img src="tarjeta.png" alt="Tarjetas">
+  </div>
+  <div class="cover-bottom">
+    <p class="cover-subtitle">Organiza tus tarjetas y<br>aprovéchalas al máximo</p>
+    <button class="cta-btn" onclick="goTo('form')">Comenzar</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= FORMULARIO ================= -->
+  <div class="page" id="page-form">
+    <div class="header-gradient tall">
+      <h1>Cuéntanos de tus tarjetas</h1>
+      <div class="subtitle">Completa tus datos para armar tu calendario personal</div>
+    </div>
+
+    <div class="form-sheet">
+    <section>
+      <h2>Tu Datos</h2>
+      <div class="section-rule"></div>
+      <div class="form-card">
+        <div class="field-row">
+          <div class="field">
+            <label>¿Cómo te llamas?</label>
+            <input type="text" id="inpUserName" placeholder="Ej: Tu nombre">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Agrega tus Tarjetas</h2>
+      <div class="section-rule"></div>
+      <div class="form-card">
+        <div class="field-row">
+          <div class="field">
+            <label>Nombre de la Tarjeta</label>
+            <input type="text" id="inpName" placeholder="Ej: BBVA Visa Signature">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Día de cierre</label>
+            <input type="number" id="inpClose" min="1" max="31" placeholder="Ej: 10">
+          </div>
+          <div class="field">
+            <label>Día de Pago</label>
+            <input type="number" id="inpPay" min="1" max="31" placeholder="Ej: 21">
+          </div>
+        </div>
+        <button class="add-btn" onclick="addCard()">+ Agrega Tarjeta</button>
+      </div>
+
+      <div class="pending-list" id="pendingList"></div>
+    </section>
+
+    <button class="finalize-btn" onclick="finalizeForm()">Ver mi Calendario</button>
+    </div>
+  </div>
+
+  <!-- ================= CALENDARIO ================= -->
+  <div class="page" id="page-calendar">
+    <div class="header-gradient">
+      <div class="header-menu-btn">
+        <button class="menu-btn" onclick="toggleMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <h1 id="greeting">¡Hola!</h1>
+      <div class="subtitle" id="todayLine">Hoy: —</div>
+    </div>
+
+    <section class="cards-section">
+      <h2>Mis Tarjetas</h2>
+      <div class="section-rule"></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <section>
+      <div class="calendar-panel">
+        <h2>Calendario</h2>
+        <div class="section-subtitle">Elige un día</div>
+        <div class="month-selector">
+          <select id="monthSelect" onchange="renderCalendar()"></select>
+          <select id="yearSelect" onchange="renderCalendar()"></select>
+        </div>
+        <div class="cal-card">
+          <div class="weekday-row"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="day-grid" id="dayGrid"></div>
+        </div>
+      </div>
+      <div class="detail" id="detailPanel"></div>
+    </section>
+
+    <section>
+      <div class="note">
+        <b>La tarjeta más conveniente es la que te da más días entre la fecha de compra y la fecha en que te toca pagar.</b>
+        Así aprovechas al máximo el periodo de gracia sin caer en intereses.
+      </div>
+    </section>
+
+    <section>
+      <h2>Recordatorios automáticos</h2>
+      <div class="section-rule"></div>
+      <div class="reminder-card">
+        <button class="reminder-btn" onclick="downloadICS()">Agrégalo a tu calendario</button>
+        <div class="reminder-note">
+          Descarga un archivo con la fecha de pago de todas tus tarjetas para los próximos 12 meses, con dos avisos automáticos: 3 días antes y 1 día antes, a las 12:00 pm. En iPhone: toca "Guardar" en el banner de abajo, y luego abre el archivo desde ahí (o desde Archivos) para que Calendario te muestre la opción de agregar todos los eventos. Si cambias algo, primero elimina el calendario importado en Ajustes → Calendario → Cuentas, y vuelve a darle a este botón.
+        </div>
+        <button class="install-btn" onclick="tryInstall()">Agregar a inicio / favoritos</button>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+<div class="install-overlay" id="installOverlay" onclick="if(event.target===this) closeInstallModal()">
+  <div class="install-modal">
+    <button class="modal-close" onclick="closeInstallModal()">×</button>
+    <h3 id="installModalTitle">Agrega esta app a tu pantalla de inicio</h3>
+    <div id="installSteps"></div>
+  </div>
+</div>
+
+<script>
+const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+let selectedDate = new Date(today);
+let cards = {};      // { id: {name, closeDay, payDay} }
+let userName = '';
+
+/* ---------- Colores por banco ---------- */
+const bankColorMap = [
+  {keys:['interbank'], color:'#0B6B3A'},
+  {keys:['bcp'], color:'#E8871E'},
+  {keys:['bbva'], color:'#1554C1'},
+  {keys:['scotiabank','scotia'], color:'#D32F2F'},
+  {keys:['ripley'], color:'#6B3FA0'},
+  {keys:['cmr','falabella'], color:'#7CB342'},
+  {keys:['banbif'], color:'#29B6F6'},
+  {keys:['diners'], color:'#6B7280'},
+  {keys:['oeschle','oechsle','financiera oh','oh'], color:'#7A1F1F'},
+  {keys:['cencosud'], color:'#F4A300'},
+  {keys:['io'], color:'#111111'}
+];
+const fallbackColors = ['#8D6E63','#00897B','#5D4037','#3949AB','#C2185B','#00838F','#827717','#4E342E'];
+let fallbackIndex = 0;
+const colorCache = {};
+function getCardColor(name){
+  if(colorCache[name]) return colorCache[name];
+  const norm = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const entry of bankColorMap){
+    const hit = entry.keys.some(k => new RegExp('\\b'+k+'\\b').test(norm));
+    if(hit){ colorCache[name]=entry.color; return entry.color; }
+  }
+  const c = fallbackColors[fallbackIndex % fallbackColors.length];
+  fallbackIndex++;
+  colorCache[name]=c;
+  return c;
+}
+
+/* ---------- Utilidades ---------- */
+function fmtDate(d){
+  return d.getDate() + ' ' + monthNames[d.getMonth()].slice(0,3).toLowerCase() + ' ' + d.getFullYear();
+}
+
+/* Ciclo basado en Día de Cierre + Día de Pago (día del mes, no un conteo de días) */
+function getCycleInfo(date, closeDay, payDay){
+  const y = date.getFullYear(), m = date.getMonth(), day = date.getDate();
+  let cycleClose = (day <= closeDay) ? new Date(y, m, closeDay) : new Date(y, m+1, closeDay);
+  let dueDate = new Date(cycleClose.getFullYear(), cycleClose.getMonth(), payDay);
+  if(dueDate <= cycleClose){
+    dueDate = new Date(cycleClose.getFullYear(), cycleClose.getMonth()+1, payDay);
+  }
+  const marginDays = Math.round((dueDate - date) / 86400000);
+  return {cycleClose, dueDate, marginDays};
+}
+
+/* ---------- Persistencia local + migración + datos por defecto ---------- */
+function seedDefaults(){
+  cards = {};
+  userName = '';
+  saveState();
+}
+function migrateCard(c){
+  // Convierte tarjetas guardadas con el modelo viejo (dueOffset) al nuevo (payDay)
+  if(c.payDay === undefined && c.dueOffset !== undefined){
+    const y = today.getFullYear(), m = today.getMonth(), day = today.getDate();
+    let cycleClose = (day <= c.closeDay) ? new Date(y, m, c.closeDay) : new Date(y, m+1, c.closeDay);
+    let due = new Date(cycleClose);
+    due.setDate(due.getDate() + c.dueOffset);
+    c.payDay = due.getDate();
+    delete c.dueOffset;
+  }
+  return c;
+}
+function saveState(){
+  localStorage.setItem('tarjetas_compras_v1', JSON.stringify(cards));
+  localStorage.setItem('tarjetas_compras_v1_name', userName);
+}
+function loadState(){
+  const raw = localStorage.getItem('tarjetas_compras_v1');
+  const rawName = localStorage.getItem('tarjetas_compras_v1_name');
+  if(raw){
+    try{
+      cards = JSON.parse(raw);
+      Object.values(cards).forEach(migrateCard);
+    }catch(e){ cards = {}; }
+  }
+  userName = rawName || '';
+  if(Object.keys(cards).length === 0){
+    // primera vez de verdad: sin datos, se queda vacío para mostrar la portada
+    userName = '';
+  }
+}
+
+/* ---------- Menú y navegación ---------- */
+function toggleMenu(){ document.getElementById('menuPanel').classList.toggle('open'); }
+function goTo(page){
+  document.getElementById('menuPanel').classList.remove('open');
+  document.getElementById('page-cover').classList.toggle('active', page==='cover');
+  document.getElementById('page-form').classList.toggle('active', page==='form');
+  document.getElementById('page-calendar').classList.toggle('active', page==='calendar');
+  if(page==='form'){
+    document.getElementById('inpUserName').value = userName || '';
+    renderPendingList();
+  }
+  if(page==='calendar') renderCalendarPage();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', (e)=>{
+  const panel = document.getElementById('menuPanel');
+  const btn = document.querySelector('.menu-btn');
+  if(panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target!==btn){
+    panel.classList.remove('open');
+  }
+});
+
+/* ---------- Formulario ---------- */
+function addCard(){
+  const name = document.getElementById('inpName').value.trim();
+  const closeDay = parseInt(document.getElementById('inpClose').value);
+  const payDay = parseInt(document.getElementById('inpPay').value);
+  if(!name || !closeDay || closeDay<1 || closeDay>31 || !payDay || payDay<1 || payDay>31){
+    alert('Completa el nombre, el día de cierre (1-31) y el día de pago (1-31).');
+    return;
+  }
+  const id = 't_' + Date.now();
+  cards[id] = {name, closeDay, payDay};
+  saveState();
+  document.getElementById('inpName').value='';
+  document.getElementById('inpClose').value='';
+  document.getElementById('inpPay').value='';
+  renderPendingList();
+}
+function removeCard(id){
+  delete cards[id];
+  saveState();
+  renderPendingList();
+}
+function renderPendingList(){
+  const list = document.getElementById('pendingList');
+  const ids = Object.keys(cards);
+  if(ids.length===0){ list.innerHTML='<div class="empty-msg">Aún no tienes tarjetas agregadas.</div>'; return; }
+  list.innerHTML = ids.map(id=>{
+    const c = cards[id];
+    return `<div class="pending-item">
+      <div><b>${c.name}</b><span class="meta">Cierra día ${c.closeDay} · Paga día ${c.payDay}</span>
+      </div>
+      <button class="remove-x" onclick="removeCard('${id}')">×</button>
+    </div>`;
+  }).join('');
+}
+function finalizeForm(){
+  const name = document.getElementById('inpUserName').value.trim();
+  if(!name){ alert('Escribe tu nombre.'); return; }
+  if(Object.keys(cards).length===0){ alert('Agrega al menos una tarjeta.'); return; }
+  userName = name;
+  saveState();
+  goTo('calendar');
+}
+
+/* ---------- Página calendario ---------- */
+function renderCalendarPage(){
+  document.getElementById('greeting').textContent = '¡Hola ' + (userName || '') + '!';
+  document.getElementById('todayLine').innerHTML =
+    'Hoy: <b>' + today.getDate() + ' de ' + monthNames[today.getMonth()].toLowerCase() + '</b>, ' + today.getFullYear();
+  renderCardsGrid();
+  populateSelectors();
+  renderCalendar();
+  renderDetail();
+}
+
+function renderCardsGrid(){
+  const grid = document.getElementById('cardsGrid');
+  const ids = Object.keys(cards);
+  if(ids.length===0){
+    grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Aún no has agregado tarjetas.</div>';
+    return;
+  }
+  grid.innerHTML = ids.map(id=>{
+    const c = cards[id];
+    const info = getCycleInfo(today, c.closeDay, c.payDay);
+    return `<div class="card-tile" style="border-left-color:${getCardColor(c.name)}">
+      <div class="card-name">${c.name}</div>
+      <div class="row"><span>Cierre:</span><b>Día ${c.closeDay}</b></div>
+      <div class="row"><span>Próx. Pago:</span><b>${fmtDate(info.dueDate)}</b></div>
+    </div>`;
+  }).join('');
+}
+
+function populateSelectors(){
+  const ms = document.getElementById('monthSelect');
+  ms.innerHTML = '';
+  monthNames.forEach((m,i)=>{
+    const opt = document.createElement('option');
+    opt.value=i; opt.textContent=m;
+    if(i===viewMonth) opt.selected=true;
+    ms.appendChild(opt);
+  });
+  const ys = document.getElementById('yearSelect');
+  ys.innerHTML = '';
+  const y0 = today.getFullYear();
+  for(let y=y0; y<=y0+2; y++){
+    const opt = document.createElement('option');
+    opt.value=y; opt.textContent=y;
+    if(y===viewYear) opt.selected=true;
+    ys.appendChild(opt);
+  }
+}
+
+function renderCalendar(){
+  viewMonth = parseInt(document.getElementById('monthSelect').value);
+  viewYear = parseInt(document.getElementById('yearSelect').value);
+  const grid = document.getElementById('dayGrid');
+  grid.innerHTML = '';
+  const firstDow = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+
+  for(let i=0;i<firstDow;i++){
+    const c = document.createElement('div');
+    c.className='day-cell empty';
+    grid.appendChild(c);
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    cell.textContent = d;
+    const cellDate = new Date(viewYear, viewMonth, d);
+    if(cellDate.getTime() === today.getTime()) cell.classList.add('today');
+    if(selectedDate.getFullYear()===viewYear && selectedDate.getMonth()===viewMonth && selectedDate.getDate()===d){
+      cell.classList.add('selected');
+    }
+    cell.onclick = () => {
+      selectedDate = new Date(viewYear, viewMonth, d);
+      renderCalendar();
+      renderDetail();
+    };
+    grid.appendChild(cell);
+  }
+}
+
+function renderDetail(){
+  const panel = document.getElementById('detailPanel');
+  let ids = Object.keys(cards);
+  if(ids.length===0){
+    panel.innerHTML = '<div class="empty-msg">Agrega al menos una tarjeta para ver la recomendación.</div>';
+    return;
+  }
+  const results = ids.map(id=>{
+    const c = cards[id];
+    const info = getCycleInfo(selectedDate, c.closeDay, c.payDay);
+    return {name:c.name, margin:info.marginDays, due:info.dueDate};
+  }).sort((a,b)=>b.margin-a.margin);
+
+  const maxMargin = results[0].margin;
+  const winners = results.filter(r=>r.margin===maxMargin).map(r=>r.name);
+
+  let html = `<div class="detail-date">${fmtDate(selectedDate)}</div>`;
+  html += `<div class="detail-pick">
+              <span class="pick-name">${winners.join(' o ')}</span>
+              <span class="pick-margin">${maxMargin} días de margen</span>
+            </div>`;
+  html += `<div class="detail-all">`;
+  results.forEach(r=>{
+    const isWinner = r.margin===maxMargin;
+    html += `<div class="mini-row ${isWinner?'winner':''}">
+               <span>${r.name}<span class="mini-sub">paga el ${fmtDate(r.due)}</span></span>
+               <b>${r.margin} días</b>
+             </div>`;
+  });
+  html += `</div>`;
+  panel.innerHTML = html;
+}
+
+/* ---------- Generar y descargar .ics ---------- */
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function icsDateTime(d, hour, min){
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(hour)}${pad(min)}00`;
+}
+function icsStamp(){
+  const d = new Date();
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+}
+function slug(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-'); }
+
+function getUpcomingDueDates(closeDay, payDay, count){
+  const first = getCycleInfo(today, closeDay, payDay).dueDate;
+  const dates = [first];
+  for(let i=1;i<count;i++){
+    const prev = dates[dates.length-1];
+    dates.push(new Date(prev.getFullYear(), prev.getMonth()+1, payDay));
+  }
+  return dates;
+}
+
+function downloadICS(){
+  const ids = Object.keys(cards);
+  if(ids.length===0){ alert('Agrega al menos una tarjeta antes de generar el calendario.'); return; }
+  let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Calendario de Tarjetas//ES\r\nCALSCALE:GREGORIAN\r\n';
+
+  ids.forEach(id=>{
+    const c = cards[id];
+    const dueDates = getUpcomingDueDates(c.closeDay, c.payDay, 12);
+    dueDates.forEach(due=>{
+      const uid = `${slug(c.name)}-${due.getFullYear()}${pad(due.getMonth()+1)}${pad(due.getDate())}@mis-tarjetas-compras`;
+      const dtStart = icsDateTime(due, 12, 0);
+      const dtEndDate = new Date(due); dtEndDate.setMinutes(dtEndDate.getMinutes()+30);
+      const dtEnd = icsDateTime(dtEndDate, 12, 30);
+      ics += 'BEGIN:VEVENT\r\n';
+      ics += `UID:${uid}\r\n`;
+      ics += `DTSTAMP:${icsStamp()}\r\n`;
+      ics += `DTSTART:${dtStart}\r\n`;
+      ics += `DTEND:${dtEnd}\r\n`;
+      ics += `SUMMARY:Pago ${c.name} vence hoy\r\n`;
+      ics += `DESCRIPTION:Recordatorio de pago para tu tarjeta ${c.name}.\r\n`;
+      ics += 'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Recordatorio de pago\r\nTRIGGER:-P3D\r\nEND:VALARM\r\n';
+      ics += 'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Recordatorio de pago\r\nTRIGGER:-P1D\r\nEND:VALARM\r\n';
+      ics += 'END:VEVENT\r\n';
+    });
+  });
+
+  ics += 'END:VCALENDAR\r\n';
+  const blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'calendariopagos.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- Agregar a inicio / favoritos ---------- */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+function tryInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(()=>{ deferredPrompt = null; });
+    return;
+  }
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  showInstallModal(isIOS);
+}
+function showInstallModal(isIOS){
+  const title = document.getElementById('installModalTitle');
+  const steps = document.getElementById('installSteps');
+  const iconShare = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+  const iconMore = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 10l4 4 4-4"/></svg>`;
+  const iconAdd = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>`;
+  if(isIOS){
+    title.textContent = 'Agrega esta app a tu pantalla de inicio';
+    steps.innerHTML = `
+      <div class="install-step"><div class="install-step-icon">${iconShare}</div><div class="install-step-text"><span class="install-step-label">Paso 1</span>Toca el botón <b>Compartir</b> en la barra de tu navegador.</div></div>
+      <div class="install-step"><div class="install-step-icon">${iconMore}</div><div class="install-step-text"><span class="install-step-label">Paso 2</span>Si no ves la opción, toca <b>"Ver más"</b> para desplegar todas las opciones.</div></div>
+      <div class="install-step"><div class="install-step-icon">${iconAdd}</div><div class="install-step-text"><span class="install-step-label">Paso 3</span>Toca <b>"Añadir a pantalla de inicio"</b> y confirma con "Agregar".</div></div>
+    `;
+  } else {
+    title.textContent = 'Instala esta app en tu dispositivo';
+    steps.innerHTML = `
+      <div class="install-step"><div class="install-step-icon">${iconShare}</div><div class="install-step-text"><span class="install-step-label">Paso 1</span>Busca el ícono de instalar (⊕) en la barra de direcciones, a la derecha.</div></div>
+      <div class="install-step"><div class="install-step-icon">${iconMore}</div><div class="install-step-text"><span class="install-step-label">Paso 2</span>Si no aparece, abre el menú (⋮ o ···) del navegador.</div></div>
+      <div class="install-step"><div class="install-step-icon">${iconAdd}</div><div class="install-step-text"><span class="install-step-label">Paso 3</span>Elige <b>"Instalar app"</b> o <b>"Agregar a favoritos"</b>.</div></div>
+    `;
+  }
+  document.getElementById('installOverlay').classList.add('open');
+}
+function closeInstallModal(){
+  document.getElementById('installOverlay').classList.remove('open');
+}
+
+/* ---------- Init ---------- */
+loadState();
+const forceCover = new URLSearchParams(window.location.search).get('cover') === '1';
+if(!forceCover && Object.keys(cards).length > 0){
+  goTo('calendar');
+} else {
+  goTo('cover');
+}
+</script>
+</body>
+</html>
